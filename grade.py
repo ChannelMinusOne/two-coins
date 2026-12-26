@@ -9,6 +9,9 @@ Everything else is SWE-bench 4.1.0 (pip install swebench==4.1.0), the version th
 its container, its eval script, its way of reading the log, its lists of tests. Django collects its test folders with
 os.listdir, so the order is whatever the disk returns. We put a small sitecustomize.py next to the tests that sorts
 or shuffles that one listing, and nothing else.
+
+With SWE-bench 5.0.2 installed instead (pip install swebench==5.0.2) it takes the task from data/instance-v5.json. That is
+SWE-bench Verified after the repairs of August 2026, revision 78f471bf655a3137b2e8a75af1501690ec009ec3 on Hugging Face.
 """
 import json
 import os
@@ -17,7 +20,13 @@ import subprocess
 import sys
 
 from swebench.harness.grading import get_eval_report
-from swebench.harness.test_spec.test_spec import make_test_spec
+
+try:
+    from swebench.harness.test_spec.test_spec import make_test_spec
+    TASK, MORE = "data/instance.json", dict(namespace="swebench")
+except ImportError:                                                             # version 5
+    from swebench.harness.utils import make_test_spec
+    TASK, MORE = "data/instance-v5.json", {}
 
 ORDER = '''import os, random
 _list, _seed = os.listdir, os.environ.get("ORDER", "disk")
@@ -49,9 +58,10 @@ def folders(log):
 def main():
     patch, order, out = sys.argv[1:4]
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    task = json.load(open("data/instance.json", encoding="utf-8"))
-    spec = make_test_spec(task, namespace="swebench")
-    box = run("docker", "run", "-d", "--rm", "-e", f"ORDER={order}", "-e", "PYTHONPATH=/order", spec.instance_image_key, "sleep", "7200").strip()
+    task = json.load(open(TASK, encoding="utf-8"))
+    spec = make_test_spec(task, **MORE)
+    image = spec.instance_image_key if hasattr(spec, "instance_image_key") else spec.image
+    box = run("docker", "run", "-d", "--rm", "-e", f"ORDER={order}", "-e", "PYTHONPATH=/order", image, "sleep", "7200").strip()
     try:
         for name, text in (("/patch.diff", open(patch, encoding="utf-8").read()), ("/eval.sh", spec.eval_script), ("/order/sitecustomize.py", ORDER)):
             run("docker", "exec", "-i", box, "bash", "-c", f"mkdir -p $(dirname {name}) && cat > {name}", input=text)
