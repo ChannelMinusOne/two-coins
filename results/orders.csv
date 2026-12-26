@@ -1,0 +1,21 @@
+patch,order,passed,password page tests failed,inline form tests failed,other tests failed,auth_tests ran as no.,generic_inline_admin ran as no.,flatpages_tests ran as no.,folders
+Django's fix,disk,no,0,5,0,20,110,72,197
+Django's fix,abc,no,0,5,0,14,54,49,197
+Django's fix,1,yes,0,0,0,105,39,121,197
+Django's fix,2,yes,0,0,0,108,42,125,197
+Django's fix,3,no,7,5,0,115,97,36,197
+Django's fix,4,yes,0,0,0,85,47,94,197
+Django's fix,5,no,0,5,0,2,90,23,197
+Django's fix,6,yes,0,0,0,44,101,107,197
+Django's fix,7,no,7,5,0,89,88,32,197
+Django's fix,8,yes,0,0,0,41,32,130,197
+fixes nothing,disk,no,0,5,0,20,110,72,197
+fixes nothing,abc,no,0,5,0,14,54,49,197
+fixes nothing,1,yes,0,0,0,105,39,121,197
+fixes nothing,2,yes,0,0,0,108,42,125,197
+fixes nothing,3,no,7,5,0,115,97,36,197
+fixes nothing,4,yes,0,0,0,85,47,94,197
+fixes nothing,5,no,0,5,0,2,90,23,197
+fixes nothing,6,yes,0,0,0,44,101,107,197
+fixes nothing,7,no,7,5,0,89,88,32,197
+fixes nothing,8,yes,0,0,0,41,32,130,197

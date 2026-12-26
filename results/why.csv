@@ -1,0 +1,4 @@
+folder before,Python,SQLite,classes that crashed in setUpClass,missing table,ROOT_URLCONF in the next test,TEMPLATES in the next test,MIDDLEWARE in the next test
+nothing,3.5.6,3.45.3,0,,urls,['/testbed/tests/templates'] True,5 django.contrib.messages.middleware.MessageMiddleware
+contenttypes_tests,3.5.6,3.45.3,0,,urls,['/testbed/tests/templates'] True,5 django.contrib.messages.middleware.MessageMiddleware
+flatpages_tests,3.5.6,3.45.3,7,main.django_site__old,flatpages_tests.urls,['/testbed/tests/flatpages_tests/templates'] None,5 django.contrib.messages.middleware.MessageMiddleware
