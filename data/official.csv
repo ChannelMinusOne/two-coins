@@ -24,7 +24,7 @@ Kimi K2.5,Kimi-K2.5,no,7,5,no,yes,2026-01-30,https://results.eval.all-hands.dev/
 Kimi K2.6,Kimi-K2.6,yes,0,0,no,yes,2026-04-27,https://results.eval.all-hands.dev/swebench/litellm_proxy-moonshot-kimi-k2-6/25007210109/results.tar.gz
 MiniMax M2.1,MiniMax-M2.1,no,0,5,no,no,2026-01-26,https://results.eval.all-hands.dev/eval-21213160613-minimax-m2_litellm_proxy-minimax-MiniMax-M2-1_26-01-21-21-13.tar.gz
 MiniMax M2.5,MiniMax-M2.5,no,0,5,no,yes,2026-02-11,https://results.eval.all-hands.dev/swebench/litellm_proxy-jade-spark-2862/21885618644/results.tar.gz
-MiniMax M2.7,MiniMax-M2.7,no,7,5,yes,yes,2026-03-23,https://results.eval.all-hands.dev/swebench/litellm_proxy-minimax-MiniMax-M2-7/23463806447/results.tar.gz
+MiniMax M2.7,MiniMax-M2.7,no,0,5,yes,yes,2026-03-23,https://results.eval.all-hands.dev/swebench/litellm_proxy-minimax-MiniMax-M2-7/23463806447/results.tar.gz
 MiniMax M3,MiniMax-M3,yes,0,0,yes,yes,2026-06-03,https://results.eval.all-hands.dev/swebench/litellm_proxy-minimax-MiniMax-M3/26898014216/results.tar.gz
 Nemotron 3 Nano,Nemotron-3-Nano,yes,0,0,no,no,2026-01-27,https://results.eval.all-hands.dev/eval-21370501716-nemotron-3_litellm_proxy-openai-NVIDIA-Nemotron-3-Nano-30B-A3B-FP8_26-01-27-05-06.tar.gz
 Nemotron 3 Super,Nemotron-3-Super,no,7,5,no,no,2026-04-09,https://results.eval.all-hands.dev/swebench/litellm_proxy-converse-nemotron-super-3-120b/24135041475/results.tar.gz
