@@ -1,0 +1,21 @@
+# One script, one machine: right.py (are the 34 fixes right?) or pairs.py (which folder breaks the next ones?).
+name: once
+on:
+  workflow_dispatch:
+    inputs:
+      script: { description: "right or pairs", default: "right" }
+permissions:
+  contents: read
+jobs:
+  once:
+    name: ${{ inputs.script }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: python "${{ inputs.script }}.py" "out/${{ inputs.script }}.csv"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ inputs.script }}", path: out/ }

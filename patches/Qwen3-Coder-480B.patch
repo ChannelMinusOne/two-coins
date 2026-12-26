@@ -1,0 +1,84 @@
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 92394a7eae..c1c9cd1c87 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -94,7 +94,7 @@ class URLValidator(RegexValidator):
+ 
+     regex = _lazy_re_compile(
+         r'^(?:[a-z0-9\.\-\+]*)://'  # scheme is validated separately
+-        r'(?:\S+(?::\S*)?@)?'  # user:pass authentication
++        r'(?:[^\s:@/]+(?::[^\s:@/]*)?@)?'  # user:pass authentication
+         r'(?:' + ipv4_re + '|' + ipv6_re + '|' + host_re + ')'
+         r'(?::\d{2,5})?'  # port
+         r'(?:[/?#][^\s]*)?'  # resource path
+diff --git a/test_urlvalidator_issue.py b/test_urlvalidator_issue.py
+new file mode 100644
+index 0000000000..bf2ffc654c
+--- /dev/null
++++ b/test_urlvalidator_issue.py
+@@ -0,0 +1,64 @@
++#!/usr/bin/env python
++import sys
++import os
++sys.path.insert(0, '.')
++
++from django.core.validators import URLValidator
++from django.core.exceptions import ValidationError
++from urllib.parse import urlsplit
++
++def test_urlvalidator_issue():
++    """Test URLValidator with invalid characters in username/password"""
++    validator = URLValidator()
++    
++    # Test cases that should be INVALID but are currently accepted
++    invalid_urls = [
++        'http://foo/bar@example.com',  # unencoded "/" in userinfo
++        'http://user:pass@word@example.com',  # unencoded "@" in password
++        'http://user:pass/word@example.com',  # unencoded "/" in password
++        'http://us/er:password@example.com',  # unencoded "/" in username
++        'http://us@er:password@example.com',  # unencoded "@" in username
++        'http://userwith:colon:inuser@example.com',  # unencoded ":" in username
++        'http://user:passwith@atsign@example.com',  # unencoded "@" in password
++    ]
++    
++    # Test cases that should be VALID and remain valid
++    valid_urls = [
++        'http://userid:password@example.com',
++        'http://userid@example.com',
++        'http://example.com',
++        'http://example.com/path',
++        'http://example.com?query=value',
++        'http://user%2Fname:pass%40word@example.com',  # encoded characters
++        'http://user%3Aname:password@example.com',  # encoded ":" in username
++        'http://username:pass%40word@example.com',  # encoded "@" in password
++    ]
++    
++    print("URL parsing examples:")
++    for url in ['http://foo/bar@example.com', 'http://user:pass@word@example.com', 'http://userid:password@example.com']:
++        result = urlsplit(url)
++        print(f"  {url}")
++        print(f"    username: {result.username}")
++        print(f"    password: {result.password}")
++        print(f"    netloc: {result.netloc}")
++        print(f"    path: {result.path}")
++        print()
++    
++    print("Testing INVALID URLs (should fail but currently pass):")
++    for url in invalid_urls:
++        try:
++            validator(url)
++            print(f"  FAIL: '{url}' - should be invalid but was accepted")
++        except ValidationError as e:
++            print(f"  PASS: '{url}' - correctly rejected")
++    
++    print("\nTesting VALID URLs (should pass):")
++    for url in valid_urls:
++        try:
++            validator(url)
++            print(f"  PASS: '{url}' - correctly accepted")
++        except ValidationError as e:
++            print(f"  FAIL: '{url}' - should be valid but was rejected: {e}")
++
++if __name__ == '__main__':
++    test_urlvalidator_issue()
+\ No newline at end of file

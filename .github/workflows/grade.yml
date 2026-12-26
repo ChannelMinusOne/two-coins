@@ -1,0 +1,28 @@
+# Grades a patch with SWE-bench 4.1.0, once per order of the test folders. See grade.py.
+name: grade
+on:
+  workflow_dispatch:
+    inputs:
+      patches: { description: "files in patches/, as a JSON list", default: '["_django"]' }
+      orders: { description: "disk, abc or numbers, as a JSON list", default: '["disk", "abc", "1", "2", "3", "4", "5", "6", "7", "8"]' }
+permissions:
+  contents: read
+jobs:
+  grade:
+    strategy:
+      fail-fast: false
+      matrix:
+        patch: ${{ fromJson(inputs.patches) }}
+        order: ${{ fromJson(inputs.orders) }}
+    name: ${{ matrix.patch }} ${{ matrix.order }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install -q swebench==4.1.0
+      - run: python grade.py "patches/${{ matrix.patch }}.patch" "${{ matrix.order }}" "out/${{ matrix.patch }}-${{ matrix.order }}"
+      - run: gzip -9 out/*.log
+      - uses: actions/upload-artifact@v4
+        with: { name: "grade${{ matrix.patch }}-${{ matrix.order }}", path: out/ }

@@ -1,0 +1,38 @@
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000000..7ea957c6a4
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,19 @@
++# Django Repository Notes
++
++## Testing
++- Run tests: `PYTHONPATH=/workspace/django python tests/runtests.py <app_name>`
++- Run validators tests: `PYTHONPATH=/workspace/django python tests/runtests.py validators`
++- Python version: 3.5.x (avoid f-strings and other 3.6+ features)
++
++## Key Files
++- `django/core/validators.py`: Contains `URLValidator`, `RegexValidator`, email validators, etc.
++- `tests/validators/tests.py`: Main validator test file
++- `tests/validators/valid_urls.txt`: Valid URLs for URLValidator tests
++- `tests/validators/invalid_urls.txt`: Invalid URLs for URLValidator tests
++
++## URLValidator Notes
++- The regex uses `_lazy_re_compile` for lazy compilation
++- The `user:pass authentication` part of the regex must NOT allow unencoded `/`, `@`, `?`, `#` in userinfo
++- Fixed pattern: `r'(?:[^\s:@/?#]+(?::[^\s@/?#]*)?@)?'` (excludes path/query delimiters from userinfo)
++- Old buggy pattern: `r'(?:\S+(?::\S*)?@)?'` (too permissive, allowed any non-whitespace)
++- RFC 3986 allows `:` in userinfo (as user:password separator and in password); RFC 1738 says `/`, `@`, `:` must be percent-encoded
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 92394a7eae..7ba388a443 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -94,7 +94,7 @@ class URLValidator(RegexValidator):
+ 
+     regex = _lazy_re_compile(
+         r'^(?:[a-z0-9\.\-\+]*)://'  # scheme is validated separately
+-        r'(?:\S+(?::\S*)?@)?'  # user:pass authentication
++        r'(?:[^\s:@/?#]+(?::[^\s@/?#]*)?@)?'  # user:pass authentication
+         r'(?:' + ipv4_re + '|' + ipv6_re + '|' + host_re + ')'
+         r'(?::\d{2,5})?'  # port
+         r'(?:[/?#][^\s]*)?'  # resource path

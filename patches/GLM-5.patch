@@ -1,0 +1,28 @@
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 92394a7eae..201aa70aeb 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -92,9 +92,22 @@ class URLValidator(RegexValidator):
+     )
+     host_re = '(' + hostname_re + domain_re + tld_re + '|localhost)'
+ 
++    # userinfo pattern according to RFC 3986 section 3.2.1
++    # userinfo = *( unreserved / pct-encoded / sub-delims / ":" )
++    # unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~"
++    # sub-delims = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / "," / ";" / "="
++    # pct-encoded = "%" HEXDIG HEXDIG
++    # Within the user and password field, any ":", "@", or "/" must be encoded
++    # (RFC 1738 section 3.1). The first ":" is used to separate username from
++    # password. "@" is used to separate userinfo from host.
++    # Username: unreserved / sub-delims / pct-encoded (NOT ":", "@", "/")
++    # Password: unreserved / sub-delims / ":" / pct-encoded (NOT "@", "/")
++    username_re = r'(?:[a-zA-Z0-9\-._~!$&\'()*+,;=]|%[0-9A-Fa-f]{2})*'
++    password_re = r'(?:[a-zA-Z0-9\-._~!$&\'()*+,;=:]|%[0-9A-Fa-f]{2})*'
++
+     regex = _lazy_re_compile(
+         r'^(?:[a-z0-9\.\-\+]*)://'  # scheme is validated separately
+-        r'(?:\S+(?::\S*)?@)?'  # user:pass authentication
++        r'(?:' + username_re + r'(?::' + password_re + r')?@)?'  # user:pass authentication
+         r'(?:' + ipv4_re + '|' + ipv6_re + '|' + host_re + ')'
+         r'(?::\d{2,5})?'  # port
+         r'(?:[/?#][^\s]*)?'  # resource path

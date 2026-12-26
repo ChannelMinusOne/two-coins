@@ -1,0 +1,24 @@
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000000..a55c2bb70e
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,5 @@
++# AGENTS Notes
++
++- URLValidator userinfo regex updated in `django/core/validators.py` to disallow raw `:`, `@`, and `/` in username/password: `r'(?:[^\s:/@]+(?::[^\s:/@]*)?@)?'`.
++- Local `tests/validators/valid_urls.txt` still includes `http://-.~_!$&'()*+,;=:%40:80%2f::::::@example.com`, which fails once userinfo colon restrictions are enforced (expected to move to invalid list in updated tests).
++- Use `PYTHONPATH=/workspace/django` when running tests to ensure local source is used.
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 92394a7eae..ab59131b28 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -94,7 +94,7 @@ class URLValidator(RegexValidator):
+ 
+     regex = _lazy_re_compile(
+         r'^(?:[a-z0-9\.\-\+]*)://'  # scheme is validated separately
+-        r'(?:\S+(?::\S*)?@)?'  # user:pass authentication
++        r'(?:[^\s:/@]+(?::[^\s:/@]*)?@)?'  # user:pass authentication
+         r'(?:' + ipv4_re + '|' + ipv6_re + '|' + host_re + ')'
+         r'(?::\d{2,5})?'  # port
+         r'(?:[/?#][^\s]*)?'  # resource path

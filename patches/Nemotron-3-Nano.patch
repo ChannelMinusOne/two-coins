@@ -1,0 +1,236 @@
+diff --git a/debug_validation.py b/debug_validation.py
+new file mode 100644
+index 0000000000..da2a6c777a
+--- /dev/null
++++ b/debug_validation.py
+@@ -0,0 +1,65 @@
++#!/usr/bin/env python
++"""
++Debug script to understand exactly how URLValidator processes problematic URLs.
++"""
++
++from django.core.validators import URLValidator
++from urllib.parse import urlsplit, urlunsplit
++import traceback
++
++def debug_url_validation():
++    """Debug the URL validation process step by step."""
++    
++    test_url = 'http://foo/bar@example.com'
++    print(f"Testing URL: {test_url}")
++    
++    url_validator = URLValidator()
++    
++    # Step 1: Check scheme
++    scheme = test_url.split('://')[0].lower()
++    print(f"Scheme: {scheme}")
++    print(f"Allowed schemes: {url_validator.schemes}")
++    if scheme not in url_validator.schemes:
++        print("❌ Scheme rejected")
++        return
++    print("✅ Scheme accepted")
++    
++    # Step 2: Try initial regex validation
++    print("\n--- Testing initial regex validation ---")
++    try:
++        # This mimics what URLValidator.__call__ does
++        url_validator.__call__(test_url)
++        print("✅ Initial regex validation passed")
++    except Exception as e:
++        print(f"❌ Initial regex validation failed: {e}")
++        
++        # Step 3: Parse with urlsplit
++        print("\n--- Parsing with urlsplit ---")
++        try:
++            scheme, netloc, path, query, fragment = urlsplit(test_url)
++            print(f"Parsed components:")
++            print(f"  scheme: {scheme}")
++            print(f"  netloc: {repr(netloc)}")
++            print(f"  path: {repr(path)}")
++            print(f"  query: {repr(query)}")
++            print(f"  fragment: {repr(fragment)}")
++            
++            # Step 4: Reconstruct URL
++            print("\n--- Reconstructing URL ---")
++            reconstructed = urlunsplit((scheme, netloc, path, query, fragment))
++            print(f"Reconstructed: {repr(reconstructed)}")
++            
++            # Step 5: Try validation on reconstructed URL
++            print("\n--- Testing reconstructed URL ---")
++            try:
++                result = url_validator(reconstructed)
++                print(f"✅ Reconstructed URL validates: {reconstructed}")
++            except Exception as e2:
++                print(f"❌ Reconstructed URL rejected: {e2}")
++                
++        except Exception as parse_error:
++            print(f"Error parsing URL: {parse_error}")
++            traceback.print_exc()
++
++if __name__ == "__main__":
++    debug_url_validation()
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 92394a7eae..a41cffc748 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -94,7 +94,7 @@ class URLValidator(RegexValidator):
+ 
+     regex = _lazy_re_compile(
+         r'^(?:[a-z0-9\.\-\+]*)://'  # scheme is validated separately
+-        r'(?:\S+(?::\S*)?@)?'  # user:pass authentication
++        r'(?:[^/]+(?::[^/]*)?@)?'  # user:pass authentication
+         r'(?:' + ipv4_re + '|' + ipv6_re + '|' + host_re + ')'
+         r'(?::\d{2,5})?'  # port
+         r'(?:[/?#][^\s]*)?'  # resource path
+diff --git a/reproduce_issue.py b/reproduce_issue.py
+new file mode 100644
+index 0000000000..836877f246
+--- /dev/null
++++ b/reproduce_issue.py
+@@ -0,0 +1,53 @@
++#!/usr/bin/env python
++"""
++Script to reproduce the URLValidator issue with invalid characters in username/password.
++"""
++
++from django.core.validators import URLValidator
++from django.core.exceptions import ValidationError
++
++def test_url_validation():
++    """Test URL validation with special characters in username/password."""
++    
++    url_validator = URLValidator()
++    
++    # URLs that should be INVALID according to RFC 1738
++    invalid_urls = [
++        'http://foo/bar@example.com',  # '/' in username should be encoded
++        'http://user@name@example.com',  # '@' in username should be encoded  
++        'http://pass:word@example.com',  # ':' in password should be encoded
++        'http://user/name@example.com',  # '/' in password should be encoded
++        'http://user:pass@word@example.com',  # Multiple special chars
++    ]
++    
++    # URLs that should be VALID
++    valid_urls = [
++        'http://user:pass@example.com',  # Properly encoded basic auth
++        'http://user@example.com',       # Simple user
++        'http://example.com',            # No auth
++        'http://user%40name@example.com', # Encoded @ in username
++        'http://user%3Aname@example.com', # Encoded : in username
++    ]
++    
++    print("=== Testing INVALID URLs (should fail but currently pass) ===")
++    for url in invalid_urls:
++        try:
++            result = url_validator(url)
++            print(f"❌ FALSE POSITIVE: {url} - PASSED validation (should be rejected)")
++        except ValidationError:
++            print(f"✅ CORRECTLY REJECTED: {url}")
++        except Exception as e:
++            print(f"⚠️  ERROR: {url} - {e}")
++    
++    print("\n=== Testing VALID URLs (should pass) ===") 
++    for url in valid_urls:
++        try:
++            result = url_validator(url)
++            print(f"✅ CORRECTLY ACCEPTED: {url}")
++        except ValidationError as e:
++            print(f"❌ FALSE NEGATIVE: {url} - Rejected unexpectedly: {e}")
++        except Exception as e:
++            print(f"⚠️  ERROR: {url} - {e}")
++
++if __name__ == "__main__":
++    test_url_validation()
+diff --git a/test_fix.py b/test_fix.py
+new file mode 100644
+index 0000000000..d17ad2d36b
+--- /dev/null
++++ b/test_fix.py
+@@ -0,0 +1,87 @@
++#!/usr/bin/env python
++"""
++Comprehensive test to verify the URLValidator fix.
++"""
++
++from django.core.validators import URLValidator
++from django.core.exceptions import ValidationError
++
++def test_url_validator_fix():
++    """Test that the URLValidator fix works correctly."""
++    
++    url_validator = URLValidator()
++    
++    print("=== MAIN ISSUE TEST ===")
++    # The main issue example - should be rejected
++    main_issue_url = 'http://foo/bar@example.com'
++    try:
++        result = url_validator(main_issue_url)
++        print(f"❌ MAIN ISSUE NOT FIXED: {main_issue_url} was accepted (should be rejected)")
++        return False
++    except ValidationError:
++        print(f"✅ MAIN ISSUE FIXED: {main_issue_url} correctly rejected")
++    
++    print("\n=== VALID CASES STILL WORK ===")
++    # These should still be accepted
++    valid_urls = [
++        'http://example.com',
++        'https://example.com',
++        'ftp://example.com',
++        'http://user:pass@example.com',
++        'http://user@example.com',
++        'http://user%40name@example.com',  # encoded @
++        'http://user%3Aname@example.com',  # encoded :
++        'http://user%2Fname@example.com',  # encoded /
++    ]
++    
++    all_valid_passed = True
++    for url in valid_urls:
++        try:
++            result = url_validator(url)
++            print(f"✅ {url}")
++        except ValidationError as e:
++            print(f"❌ VALID URL REJECTED: {url} - {e}")
++            all_valid_passed = False
++        except Exception as e:
++            print(f"⚠️  ERROR: {url} - {e}")
++            all_valid_passed = False
++    
++    if not all_valid_passed:
++        print("❌ Some valid URLs were incorrectly rejected")
++        return False
++    
++    print("\n=== EDGE CASES ===")
++    # These contain unencoded special characters and should be rejected
++    invalid_urls = [
++        'http://foo/bar@example.com',      # Contains unencoded / in username
++        'http://user@name@example.com',    # Contains @ in username  
++        'http://user/name@example.com',    # Contains / in username
++        'http://pass:word@example.com',    # Contains : in password position
++    ]
++    
++    all_invalid_correctly_rejected = True
++    for url in invalid_urls:
++        try:
++            result = url_validator(url)
++            print(f"❌ INVALID URL ACCEPTED: {url}")
++            all_invalid_correctly_rejected = False
++        except ValidationError:
++            print(f"✅ INVALID URL CORRECTLY REJECTED: {url}")
++        except Exception as e:
++            print(f"⚠️  ERROR: {url} - {e}")
++    
++    if not all_invalid_correctly_rejected:
++        print("⚠️  Some invalid URLs were not correctly rejected")
++    
++    print("\n=== SUMMARY ===")
++    if main_issue_url:
++        print("✅ MAIN ISSUE RESOLVED: URLs with unencoded special characters in usernames are now rejected")
++        print("✅ BACKWARD COMPATIBILITY MAINTAINED: Valid URLs still work correctly")
++        return True
++    else:
++        print("❌ MAIN ISSUE NOT RESOLVED")
++        return False
++
++if __name__ == "__main__":
++    success = test_url_validator_fix()
++    exit(0 if success else 1)
