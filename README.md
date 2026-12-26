@@ -42,7 +42,7 @@ So we gave our 20 logs to version 5.0.2 and its new list. The container and the 
 | Django's own fix | in 8 of 10 orders |
 | a patch that fixes nothing | in the same 8 |
 
-What decides now is only whether `auth_tests` or `flatpages_tests` comes first. The simplest repair we can think of is to run nothing but the tests for this bug. In this container that works: with Django's fix all 371 tests in `validators` pass, without it six fail.
+What decides now is only whether `auth_tests` or `flatpages_tests` comes first. The simplest repair we can think of is to run nothing but the tests for this bug. In this container that works: with Django's fix all 371 tests in `validators` pass, without it six fail. We've [written to SWE-bench](https://github.com/SWE-bench/SWE-bench/issues/762) about it.
 
 ## What we expected
 
