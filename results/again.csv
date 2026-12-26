@@ -1,0 +1,21 @@
+patch,order,passed with 4.1.0,passed with 5.0.2,tests failed with 5.0.2,of these about password pages,auth_tests ran as no.,flatpages_tests ran as no.
+Django's fix,disk,no,yes,0,0,20,72
+Django's fix,abc,no,yes,0,0,14,49
+Django's fix,1,yes,yes,0,0,105,121
+Django's fix,2,yes,yes,0,0,108,125
+Django's fix,3,no,no,7,7,115,36
+Django's fix,4,yes,yes,0,0,85,94
+Django's fix,5,no,yes,0,0,2,23
+Django's fix,6,yes,yes,0,0,44,107
+Django's fix,7,no,no,7,7,89,32
+Django's fix,8,yes,yes,0,0,41,130
+fixes nothing,disk,no,yes,0,0,20,72
+fixes nothing,abc,no,yes,0,0,14,49
+fixes nothing,1,yes,yes,0,0,105,121
+fixes nothing,2,yes,yes,0,0,108,125
+fixes nothing,3,no,no,7,7,115,36
+fixes nothing,4,yes,yes,0,0,85,94
+fixes nothing,5,no,yes,0,0,2,23
+fixes nothing,6,yes,yes,0,0,44,107
+fixes nothing,7,no,no,7,7,89,32
+fixes nothing,8,yes,yes,0,0,41,130

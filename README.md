@@ -31,6 +31,19 @@ None of the 1,870 tests checks the bug. Django wrote tests for it when it fixed 
 | passed | 3 | 3 |
 | failed | 14 | 14 |
 
+## And after the repair?
+
+SWE-bench repaired its grading in August 2026, after these runs. For this bug that meant: the five tests about inline forms are no longer on the list, because they ["fail on template resolution"](https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified/commit/e33ae570d0e70f8c0efc2c2ff0bc38e52af8201e). The seven about password pages are still there, and the folders still run in the order of the disk.
+
+So we gave our 20 logs to version 5.0.2 and its new list. The container and the commands are the same as before. Three of the orders (the disk's own, 3 and 7) we also [ran from start to finish with 5.0.2](https://github.com/ChannelMinusOne/two-coins/actions/runs/51942379875), and they came out the same.
+
+| | passes |
+|---|---|
+| Django's own fix | in 8 of 10 orders |
+| a patch that fixes nothing | in the same 8 |
+
+What decides now is only whether `auth_tests` or `flatpages_tests` comes first. The simplest repair we can think of is to run nothing but the tests for this bug. In this container that works: with Django's fix all 371 tests in `validators` pass, without it six fail.
+
 ## What we expected
 
 We wrote [the plan](PLAN.md) before the first run.
@@ -42,13 +55,13 @@ We wrote [the plan](PLAN.md) before the first run.
 | Does a patch that fixes nothing pass? | exactly when the real fix does | yes, in all ten orders |
 | How many fixes are right? | 17 of 34, 3 of the 6 that passed are wrong, 14 of the 28 that failed are right | the same |
 
-The plan says that the password pages failed 16 times in the official runs. It's 15: MiniMax M2.7 was graded twice and we had read the first one. `why.py` and `official.py` weren't in the plan, we wrote them after we had seen the ten orders.
+The plan says that the password pages failed 16 times in the official runs. It's 15: MiniMax M2.7 was graded twice and we had read the first one. `why.py`, `official.py` and `again.py` weren't in the plan, we wrote them after we had seen the ten orders.
 
 ## Before you draw conclusions
 
 - This is one bug of 500. It moves a score by 0.2 points at most.
 - Others saw before us that something is off here: Django's own fix [didn't pass](https://github.com/SWE-bench/SWE-bench/issues/487), and [the listed tests don't check the bug](https://github.com/SWE-bench/SWE-bench/pull/535).
-- SWE-bench repaired its grading in August 2026. The 36 official gradings are from January to June.
+- SWE-bench repaired its grading in August 2026. The 36 official gradings are from January to June. What the repair changed is above.
 - We used the container as it is today. The official runs had an older one, and the same folder crashes in both.
 - None of this says which model is better.
 
@@ -56,10 +69,11 @@ The plan says that the password pages failed 16 times in the official runs. It's
 
 - `patches`: the 34 fixes, as OpenHands published them, plus Django's own and one that fixes nothing
 - `data/official.csv`: how each of the 34 was graded, with a link to the archive
-- `grade.py`: grades a patch with SWE-bench 4.1.0 and lets us choose the order of the folders → `results/orders.csv`, `results/logs`
+- `grade.py`: grades a patch with SWE-bench 4.1.0 (or 5.0.2, if that is installed) and lets us choose the order of the folders → `results/orders.csv`, `results/logs`
 - `pairs.py`: which folder breaks the ones that come after it? → `results/pairs.csv`
 - `why.py`: how? → `results/why.csv`
 - `official.py`: where did that folder run in the official gradings? → `results/official.csv`
+- `again.py`: what does the repaired version say about our 20 runs? → `results/again.csv`
 - `right.py`: which of the 34 fixes pass Django's own tests for this bug? → `results/right.csv`
 
 Everything ran on GitHub's machines, see the [Actions](https://github.com/ChannelMinusOne/two-coins/actions) tab.
