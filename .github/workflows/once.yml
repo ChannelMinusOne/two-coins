@@ -1,9 +1,9 @@
-# One script, one machine: right.py (are the 34 fixes right?), pairs.py (which folder breaks the next ones?) or why.py (how?).
+# One script, one machine: right.py (are the 34 fixes right?), pairs.py (which folder breaks the next ones?), why.py (how?) or official.py (does the same rule explain the 34 official results?).
 name: once
 on:
   workflow_dispatch:
     inputs:
-      script: { description: "right, pairs or why", default: "right" }
+      script: { description: "right, pairs, why or official", default: "right" }
 permissions:
   contents: read
 jobs:
